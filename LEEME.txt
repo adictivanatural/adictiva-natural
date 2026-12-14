@@ -1,0 +1,57 @@
+ADICTIVA NATURAL — CÓMO PUBLICAR TU PÁGINA GRATIS
+==================================================
+
+QUÉ HAY EN ESTA CARPETA
+- index.html ............ la página
+- productos.js .......... TUS PRODUCTOS, PRECIOS, WHATSAPP E INSTAGRAM (edita solo este)
+- img/ .................. logos, muñecas y aquí van las fotos de productos
+- netlify/functions/ .... el "motor" del pago con Bold (no lo toques)
+- netlify.toml .......... configuración para Netlify (no lo toques)
+
+------------------------------------------------------------
+PASO 1 — Llaves de Bold
+------------------------------------------------------------
+1. Entra a tu panel de Bold (panel.bold.co) desde el computador.
+2. Busca "Integraciones" / "Botón de pagos" y activa el botón de pagos.
+3. Copia tus dos llaves:
+   - Llave de identidad (API key)
+   - Llave secreta  ← NUNCA la pongas dentro de los archivos ni la compartas.
+   Bold también te da llaves "de pruebas": úsalas primero para probar sin cobrar.
+
+------------------------------------------------------------
+PASO 2 — Subir la página a Netlify (gratis)
+------------------------------------------------------------
+Como la página usa una función para el pago, súbela con GitHub (no arrastrando):
+1. Crea cuenta gratis en github.com.
+2. Crea un repositorio nuevo (ej. "adictiva-natural") y sube TODO el contenido
+   de esta carpeta (botón "Add file" > "Upload files", arrastra todo, "Commit").
+3. Crea cuenta gratis en netlify.com entrando "con GitHub".
+4. "Add new site" > "Import an existing project" > GitHub > elige tu repositorio > Deploy.
+
+------------------------------------------------------------
+PASO 3 — Poner las llaves en Netlify
+------------------------------------------------------------
+En Netlify: tu sitio > Site configuration > Environment variables > Add a variable:
+   BOLD_API_KEY      = tu llave de identidad
+   BOLD_SECRET_KEY   = tu llave secreta
+Luego: Deploys > Trigger deploy > Deploy site.
+
+------------------------------------------------------------
+PASO 4 — Probar
+------------------------------------------------------------
+Con las llaves de pruebas, haz una compra de prueba. Cuando todo funcione,
+cambia las variables por las llaves de producción y vuelve a hacer "Deploy".
+
+------------------------------------------------------------
+CAMBIAR PRODUCTOS O PRECIOS
+------------------------------------------------------------
+Abre productos.js en GitHub (ícono del lápiz), cambia y guarda ("Commit").
+Netlify actualiza la página solo en un minuto.
+Para fotos: súbelas a la carpeta img y pon la ruta en "foto", ej. "img/shampoo.jpg".
+Usa fotos verticales (formato 4:5, ej. 800×1000) para que se vean completas.
+
+CÓMO TE LLEGAN LOS PEDIDOS
+- Pago en línea: el dinero llega a tu Bold, y la clienta te envía por WhatsApp
+  el pedido con fecha y horario de entrega y su número de orden. Verifica el pago
+  en tu panel de Bold con ese número antes de despachar.
+- Pago al recibir / transferencia: te llega el pedido directo por WhatsApp.
