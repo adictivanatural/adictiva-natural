@@ -50,6 +50,8 @@ Netlify actualiza la página solo en un minuto.
 Para fotos: súbelas a la carpeta img y pon la ruta en "foto", ej. "img/shampoo.jpg".
 Usa fotos verticales (formato 4:5, ej. 800×1000) para que se vean completas.
 
+
+
 CÓMO TE LLEGAN LOS PEDIDOS
 - Pago en línea: el dinero llega a tu Bold, y la clienta te envía por WhatsApp
   el pedido con fecha y horario de entrega y su número de orden. Verifica el pago
