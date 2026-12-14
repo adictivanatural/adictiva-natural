@@ -9,6 +9,10 @@ const TIENDA = {
     instagram: "https://instagram.com/adictivanatural",
     envio: 0,                      // costo del domicilio en pesos (0 = se acuerda por WhatsApp)
     envioGratisDesde: 0,           // compras desde este valor no pagan envío (0 = no aplica)
+    // Cargo por pago en línea (comisión de Bold). Solo se suma si la clienta elige pagar con Bold.
+    // Para no cobrarlo, pon 0 en los dos.
+    recargoPorcentaje: 3.29,
+    recargoFijo: 900,
   },
 
   /* PRODUCTOS
@@ -58,6 +62,15 @@ const TIENDA = {
       foto:"tinta-labios.jpg", opciones:["Café","Rojo","Uva"],
       desc:"15 ml. Hidrata, no se transfiere y dura 12 horas en los labios. Elige tu color." },
   ],
+};
+
+/* Calcula el cargo por pago en línea para que, después de la comisión de Bold,
+   te quede el valor completo de la venta. Se redondea hacia arriba a la centena. */
+TIENDA.recargo = (base) => {
+  const { recargoPorcentaje: pct = 0, recargoFijo: fijo = 0 } = TIENDA.config;
+  if (!base || (!pct && !fijo)) return 0;
+  const bruto = (base + fijo) / (1 - pct / 100);
+  return Math.ceil((bruto - base) / 100) * 100;
 };
 
 if (typeof module !== "undefined") module.exports = TIENDA;

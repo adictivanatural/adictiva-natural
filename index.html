@@ -334,8 +334,8 @@
       </div>
       <label>Notas (opcional)<textarea name="notas" rows="2" placeholder="Ej. apartamento, referencia, tono preferido…"></textarea></label>
       <div class="pago-op">
-        <label><input type="radio" name="pago" value="bold" checked> <span>Pagar ahora en línea<small>Tarjeta, PSE, Nequi y más, con Bold</small></span></label>
-        <label><input type="radio" name="pago" value="entrega"> <span>Pagar al recibir o por transferencia<small>Confirmamos tu pedido por WhatsApp</small></span></label>
+        <label><input type="radio" name="pago" value="bold" checked> <span>Pagar ahora en línea<small>Tarjeta, PSE, Nequi y más, con Bold.<br><b id="txt-recargo"></b></small></span></label>
+        <label><input type="radio" name="pago" value="entrega"> <span>Pagar al recibir o por transferencia<small>Sin cargos adicionales. Confirmamos tu pedido por WhatsApp</small></span></label>
       </div>
       <div id="resumen-pedido"></div>
       <button class="btn btn-main btn-full" id="btn-enviar">Continuar</button>
@@ -400,11 +400,19 @@ function totales(){
   const envio = !subtotal ? 0 : (CFG.envioGratisDesde && subtotal >= CFG.envioGratisDesde ? 0 : CFG.envio);
   return { subtotal, envio, total: subtotal + envio };
 }
-function filasTotales(){
+function filasTotales(online){
   const t = totales();
+  const rec = online ? TIENDA.recargo(t.total) : 0;
   return `<div class="fila"><span>Subtotal</span><span>${pesos(t.subtotal)}</span></div>
     <div class="fila"><span>Envío</span><span>${t.envio ? pesos(t.envio) : (CFG.envio ? "¡Gratis!" : "Se confirma por WhatsApp")}</span></div>
-    <div class="fila total"><span>Total</span><span>${pesos(t.total)}</span></div>`;
+    ${rec ? `<div class="fila"><span>Cargo por pago en línea</span><span>${pesos(rec)}</span></div>` : ""}
+    <div class="fila total"><span>Total</span><span>${pesos(t.total + rec)}</span></div>`;
+}
+function pintarResumen(){
+  const online = ($("#form-pedido").elements.pago.value === "bold");
+  $("#resumen-pedido").innerHTML = `<div class="aviso">${carrito.map(it => `${it.cantidad}× ${esc(nombreItem(it))}`).join("<br>")}<hr style="border:none;border-top:1px dashed var(--verde);margin:.5rem 0">${filasTotales(online)}</div>`;
+  $("#bold-zona").innerHTML = ""; $("#msg-pedido").innerHTML = "";
+  $("#btn-enviar").disabled = false; $("#btn-enviar").style.display = ""; $("#btn-enviar").textContent = "Continuar";
 }
 function pintarCarrito(){
   guardar("an-carrito", carrito);
@@ -444,9 +452,7 @@ window.abrir = cual => {
   $("#p-" + cual).classList.add("on"); $("#velo").classList.add("on");
   if (cual === "pedido"){
     if (!carrito.length) return abrir("carrito");
-    $("#resumen-pedido").innerHTML = `<div class="aviso">${carrito.map(it => `${it.cantidad}× ${esc(nombreItem(it))}`).join("<br>")}<hr style="border:none;border-top:1px dashed var(--verde);margin:.5rem 0">${filasTotales()}</div>`;
-    $("#bold-zona").innerHTML = ""; $("#msg-pedido").innerHTML = "";
-    $("#btn-enviar").disabled = false; $("#btn-enviar").style.display = "";
+    pintarResumen();
   }
 };
 window.cerrar = () => { document.querySelectorAll(".panel").forEach(p => p.classList.remove("on")); $("#velo").classList.remove("on"); };
@@ -459,11 +465,13 @@ $("#fecha").min = fechaISO(manana); $("#fecha").value = fechaISO(manana);
 const fechaBonita = iso => { const [a,m,d] = iso.split("-").map(Number); return new Date(a, m-1, d).toLocaleDateString("es-CO", { weekday:"long", day:"numeric", month:"long" }); };
 
 /* ---------- Pedido ---------- */
-function textoPedido(datos, extra){
+function textoPedido(datos, extra, online){
   const t = totales();
+  const rec = online ? TIENDA.recargo(t.total) : 0;
   return `¡Hola Adictiva Natural! 💗 Quiero hacer este pedido:\n\n` +
     carrito.map(it => `• ${it.cantidad}× ${nombreItem(it)} — ${pesos(prod(it.id).precio * it.cantidad)}`).join("\n") +
-    `\n\nTotal: ${pesos(t.total)}${t.envio ? " (incluye envío)" : ""}` +
+    (rec ? `\nCargo por pago en línea — ${pesos(rec)}` : "") +
+    `\n\nTotal: ${pesos(t.total + rec)}${t.envio ? " (incluye envío)" : ""}` +
     `\n\n📅 Entrega: ${fechaBonita(datos.fecha)}, ${datos.horario}` +
     `\n👤 ${datos.nombre} · ${datos.celular}` +
     `\n📍 ${datos.direccion}${datos.barrio ? ", " + datos.barrio : ""}, ${datos.ciudad}` +
@@ -492,7 +500,7 @@ window.enviarPedido = async e => {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || "No se pudo preparar el pago");
 
-    guardar("an-pedido", { texto: textoPedido(datos, `Pagado en línea con Bold · Orden ${d.orderId}`), orderId: d.orderId });
+    guardar("an-pedido", { texto: textoPedido(datos, `Pagado en línea con Bold · Orden ${d.orderId}`, true), orderId: d.orderId });
 
     const zona = $("#bold-zona"); zona.innerHTML = "";
     const b = document.createElement("script");
@@ -536,6 +544,11 @@ if (estado){
       ${ped ? `<a class="btn btn-main btn-full" style="margin-top:.8rem" target="_blank" rel="noopener" href="${waLink(ped.texto)}">Enviar mi pedido por WhatsApp</a>` : ""}`;
   }
 }
+
+/* Cambiar forma de pago actualiza el resumen */
+$("#form-pedido").addEventListener("change", e => { if (e.target.name === "pago") pintarResumen(); });
+if (CFG.recargoPorcentaje || CFG.recargoFijo)
+  $("#txt-recargo").textContent = `Incluye cargo por pago en línea (${String(CFG.recargoPorcentaje).replace(".", ",")} % + ${pesos(CFG.recargoFijo)} de comisión de la pasarela).`;
 
 /* ---------- Inicio ---------- */
 const saludo = waLink("¡Hola Adictiva Natural! 💗 Quiero más información.");
