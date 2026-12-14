@@ -1,3 +1,6 @@
+// Función gratuita de Netlify: calcula el total del pedido con los precios
+// de productos.js (así nadie puede cambiar el precio desde el navegador)
+// y genera la firma de integridad que exige Bold, usando tu llave secreta.
 const crypto = require("crypto");
 const TIENDA = require("../../productos.js");
 
@@ -31,7 +34,8 @@ exports.handler = async (event) => {
 
   const { envio = 0, envioGratisDesde = 0 } = TIENDA.config;
   const costoEnvio = envioGratisDesde && subtotal >= envioGratisDesde ? 0 : envio;
-  const total = subtotal + costoEnvio;
+  const base = subtotal + costoEnvio;
+  const total = base + TIENDA.recargo(base);
 
   const orderId = "AN-" + Date.now() + "-" + crypto.randomBytes(3).toString("hex");
   const currency = "COP";
