@@ -6,7 +6,7 @@
 <title>Adictiva Natural · Cuidado capilar, facial y corporal</title>
 <meta name="claude:search" content="Sitio web de una tienda de productos naturales capilares, faciales y corporales. Muestra portada rosada con ilustración, categorías, catálogo de productos con filtros y botones para pedir por WhatsApp, sección sobre la dueña y contacto. Estilo pastel rosa y verde con letra manuscrita.">
 <meta name="description" content="Adictiva Natural by Alejandra Díaz: productos naturales para el cuidado del cabello, el rostro y el cuerpo.">
-<link rel="icon" href="img/favicon.png">
+<link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -199,7 +199,7 @@
 <!-- ============ ENCABEZADO ============ -->
 <header>
   <nav class="wrap nav">
-    <a href="#inicio" class="logo"><img src="img/logo-texto.png" alt="Adictiva Natural"></a>
+    <a href="#inicio" class="logo"><img src="logo-texto.png" alt="Adictiva Natural"></a>
     <div class="nav-der">
       <ul onclick="this.classList.remove('abierto')">
         <li><a href="#categorias">Categorías</a></li>
@@ -225,7 +225,7 @@
         <a href="#contacto" class="btn btn-line">Escríbenos</a>
       </div>
     </div>
-    <div class="hero-img"><img src="img/muneca-1.png" alt="Ilustración Adictiva Natural"></div>
+    <div class="hero-img"><img src="muneca-1.png" alt="Ilustración Adictiva Natural"></div>
   </div>
   <div class="ola"></div>
 </section>
@@ -270,7 +270,7 @@
 <!-- ============ NOSOTRAS ============ -->
 <section id="nosotras">
   <div class="wrap about">
-    <div class="marco"><img src="img/muneca-2.png" alt="Alejandra Díaz"></div>
+    <div class="marco"><img src="muneca-2.png" alt="Alejandra Díaz"></div>
     <div>
       <h2>Hola, soy Alejandra</h2>
       <p>Adictiva Natural nació de mi amor por el cuidado personal con ingredientes naturales. Cada producto está pensado para que te sientas bonita, cuidada y feliz con tu rutina.</p>
@@ -287,7 +287,7 @@
 <!-- ============ CONTACTO ============ -->
 <section id="contacto">
   <div class="wrap contacto-box">
-    <img src="img/logo-circular.png" alt="Adictiva Natural by Alejandra Díaz">
+    <img src="logo-circular.png" alt="Adictiva Natural by Alejandra Díaz">
     <h2>¿Lista para enamorarte?</h2>
     <p class="sub" style="margin-bottom:0">Escríbenos para hacer tu pedido, resolver dudas o recibir una recomendación personalizada.</p>
     <div class="redes">
@@ -375,7 +375,7 @@ function pintar(filtro){
       <article class="card">
         <div class="foto" style="background:${fondos[p.categoria]}">
           ${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">`
-                   : `<div class="ph"><img src="img/logo-flor.png" alt="">Foto próximamente</div>`}
+                   : `<div class="ph"><img src="logo-flor.png" alt="">Foto próximamente</div>`}
           <span class="tag">${esc(p.categoria)}</span>
         </div>
         <div class="info">
@@ -410,13 +410,13 @@ function pintarCarrito(){
   guardar("an-carrito", carrito);
   $("#contador").textContent = carrito.reduce((s,it) => s + it.cantidad, 0);
   if (!carrito.length){
-    $("#lista").innerHTML = `<div class="vacio"><img src="img/logo-flor.png" alt="">Tu carrito está vacío.<br>¡Elige tus favoritos!</div>`;
+    $("#lista").innerHTML = `<div class="vacio"><img src="logo-flor.png" alt="">Tu carrito está vacío.<br>¡Elige tus favoritos!</div>`;
     $("#pie-carrito").innerHTML = `<a href="#productos" class="btn btn-main btn-full" onclick="cerrar()">Ver productos</a>`;
     return;
   }
   $("#lista").innerHTML = carrito.map((it, i) => { const p = prod(it.id); return `
     <div class="item">
-      <div class="mini" style="background:${fondos[p.categoria]}">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : `<img class="flor" src="img/logo-flor.png" alt="">`}</div>
+      <div class="mini" style="background:${fondos[p.categoria]}">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : `<img class="flor" src="logo-flor.png" alt="">`}</div>
       <div><h5>${esc(nombreItem(it))}</h5><small>${pesos(p.precio)} c/u</small>
         <div class="cant"><button onclick="cambiar(${i},-1)" aria-label="Menos">−</button><span>${it.cantidad}</span><button onclick="cambiar(${i},1)" aria-label="Más">+</button></div>
       </div>
@@ -525,7 +525,7 @@ if (estado){
   $("#form-pedido").querySelectorAll("label,.pago-op,#resumen-pedido,#btn-enviar").forEach(el => el.style.display = "none");
   if (estado === "approved" && ped){
     carrito = []; pintarCarrito();
-    $("#msg-pedido").innerHTML = `<div class="aviso ok" style="text-align:center"><img src="img/logo-flor.png" alt="" style="width:70px;margin:0 auto .6rem">
+    $("#msg-pedido").innerHTML = `<div class="aviso ok" style="text-align:center"><img src="logo-flor.png" alt="" style="width:70px;margin:0 auto .6rem">
       <b>¡Pago recibido!</b><br>Último paso: envíanos tu pedido por WhatsApp para agendar la entrega.</div>
       <a class="btn btn-main btn-full" style="margin-top:.8rem" target="_blank" rel="noopener" href="${waLink(ped.texto)}">Enviar mi pedido por WhatsApp</a>`;
   } else if (estado === "rejected"){
