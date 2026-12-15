@@ -594,11 +594,14 @@ window.enviarPedido = async e => {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || "No se pudo preparar el pago");
 
+    // El pedido se guarda ANTES de pagar (como "esperando pago").
+    // Cuando Bold confirma el pago, tu hoja lo marca como pagado y te avisa,
+    // aunque la clienta no vuelva a la tienda.
+    const pedido = armarPedido(datos, d.orderId, "Bold: esperando pago", true);
+    const registrado = await registrarPedido(pedido);
     guardar("an-pedido", {
       texto: textoPedido(datos, `Pagado en línea con Bold · Orden ${d.orderId}`, true),
-      orderId: d.orderId,
-      pedido: armarPedido(datos, d.orderId, "Bold", true),
-      registrado: false
+      orderId: d.orderId, pedido, registrado, avisado: false
     });
 
     const zona = $("#bold-zona"); zona.innerHTML = "";
@@ -634,15 +637,16 @@ if (estado){
     const aprobado = estado === "approved";
     (async () => {
       let ok = ped.registrado;
-      if (!ok && ped.pedido){
-        ped.pedido.pago = aprobado ? "Pagado con Bold (aprobado)" : "Bold: pago en proceso";
-        ok = await registrarPedido(ped.pedido);
-        if (ok){ ped.registrado = true; guardar("an-pedido", ped); }
+      if (!ok && ped.pedido){ ok = await registrarPedido(ped.pedido); ped.registrado = ok; }
+      if (ok && aprobado && !ped.avisado){
+        await registrarPedido({ accion: "pago", orden: ped.orderId, estado: "aprobado", fuente: "cliente" });
+        ped.avisado = true;
       }
+      guardar("an-pedido", ped);
       if (aprobado){ carrito = []; pintarCarrito(); }
       if (ok){
         pantallaExito(aprobado ? "¡Pago recibido! 💗" : "Tu pago está en proceso",
-          `Tu pedido <b>${esc(ped.orderId)}</b> quedó registrado.<br>Te escribiremos por WhatsApp para confirmar tu envío.`,
+          `Tu pedido <b>${esc(ped.orderId)}</b> quedó registrado.<br>${aprobado ? "Te escribiremos por WhatsApp para confirmar tu envío." : "Apenas Bold confirme el pago, te escribiremos por WhatsApp."}`,
           `¡Hola Adictiva Natural! 💗 Acabo de hacer el pedido ${ped.orderId}.`);
       } else {
         $("#msg-pedido").innerHTML = `<div class="aviso ok" style="text-align:center"><img src="logo-flor.png" alt="" style="width:70px;margin:0 auto .6rem">
