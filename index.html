@@ -342,6 +342,7 @@
   <div class="panel-top"><h3>Agenda tu pedido</h3><button class="cerrar" onclick="cerrar()" aria-label="Cerrar">×</button></div>
   <div class="panel-cuerpo">
     <form class="form" id="form-pedido" onsubmit="enviarPedido(event)">
+      <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <label>Nombre completo<input name="nombre" required autocomplete="name"></label>
       <label>Celular<input name="celular" type="tel" required autocomplete="tel" placeholder="300 000 0000"></label>
       <div class="dos">
@@ -361,7 +362,7 @@
       <label>Notas (opcional)<textarea name="notas" rows="2" placeholder="Ej. apartamento, referencia, tono preferido…"></textarea></label>
       <div class="pago-op">
         <label><input type="radio" name="pago" value="bold" checked> <span>Pagar ahora en línea<small>Tarjeta, PSE, Nequi y más, con Bold.<br><b id="txt-recargo"></b></small></span></label>
-        <label><input type="radio" name="pago" value="entrega"> <span>Pagar al recibir o por transferencia<small>Sin cargos adicionales. Confirmamos tu pedido por WhatsApp</small></span></label>
+        <label><input type="radio" name="pago" value="entrega"> <span>Pagar al recibir o por transferencia<small>Te escribimos por WhatsApp para confirmar tu envío</small></span></label>
       </div>
       <div id="resumen-pedido"></div>
       <button class="btn btn-main btn-full" id="btn-enviar">Continuar</button>
@@ -531,19 +532,60 @@ function textoPedido(datos, extra, online){
     `\n💳 ${extra}`;
 }
 
+/* ---------- Registro automático del pedido (Google: correo + calendario + hoja) ---------- */
+function armarPedido(datos, orden, pago, online){
+  const t = totales();
+  const rec = online ? TIENDA.recargo(t.total) : 0;
+  return {
+    orden, pago,
+    nombre: datos.nombre, celular: datos.celular, ciudad: datos.ciudad, barrio: datos.barrio || "",
+    direccion: datos.direccion, fecha: datos.fecha, fechaTexto: fechaBonita(datos.fecha), horario: datos.horario,
+    notas: datos.notas || "",
+    items: carrito.map(it => ({ nombre: nombreItem(it), cantidad: it.cantidad, valor: prod(it.id).precio * it.cantidad })),
+    total: t.total + rec, website: datos.website || ""
+  };
+}
+async function registrarPedido(pedido){
+  if (!CFG.pedidosUrl) return false;
+  try {
+    await fetch(CFG.pedidosUrl, { method: "POST", mode: "no-cors", keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(pedido) });
+    return true;
+  } catch(e){ return false; }
+}
+function pantallaExito(titulo, texto, waTexto){
+  $("#form-pedido").querySelectorAll("label,.pago-op,#resumen-pedido,#btn-enviar").forEach(el => el.style.display = "none");
+  $("#bold-zona").innerHTML = "";
+  $("#msg-pedido").innerHTML = `<div class="aviso ok" style="text-align:center"><img src="logo-flor.png" alt="" style="width:70px;margin:0 auto .6rem">
+      <b>${titulo}</b><br>${texto}</div>
+    <a class="btn btn-line btn-full" style="margin-top:.8rem" target="_blank" rel="noopener" href="${waLink(waTexto)}">Escribirnos por WhatsApp (opcional)</a>
+    <button type="button" class="btn btn-main btn-full" style="margin-top:.6rem" onclick="cerrar();location.reload()">Seguir comprando</button>`;
+}
+
 window.enviarPedido = async e => {
   e.preventDefault();
   const datos = Object.fromEntries(new FormData(e.target));
   const msg = $("#msg-pedido");
+  const btn = $("#btn-enviar");
 
   if (datos.pago === "entrega"){
-    window.open(waLink(textoPedido(datos, "Pago al recibir o por transferencia")), "_blank");
-    msg.innerHTML = `<div class="aviso ok">¡Listo! Se abrió WhatsApp con tu pedido. Solo dale <b>enviar</b> y te confirmamos. 💗</div>`;
-    carrito = []; pintarCarrito();
+    const orden = "AN-" + Date.now().toString(36).toUpperCase();
+    const textoWa = textoPedido(datos, `Pago al recibir o por transferencia · Pedido ${orden}`);
+    btn.disabled = true; btn.textContent = "Enviando tu pedido…";
+    const ok = await registrarPedido(armarPedido(datos, orden, "Pago al recibir o por transferencia", false));
+    if (ok){
+      carrito = []; pintarCarrito();
+      pantallaExito("¡Pedido recibido! 💗", `Tu número de pedido es <b>${orden}</b>.<br>Te escribiremos por WhatsApp para confirmar tu envío.`,
+        `¡Hola Adictiva Natural! 💗 Acabo de hacer el pedido ${orden}.`);
+    } else {
+      window.open(waLink(textoWa), "_blank");
+      msg.innerHTML = `<div class="aviso ok">¡Listo! Se abrió WhatsApp con tu pedido. Solo dale <b>enviar</b> y te confirmamos. 💗</div>`;
+      carrito = []; pintarCarrito();
+    }
     return;
   }
 
-  const btn = $("#btn-enviar"); btn.disabled = true; btn.textContent = "Preparando el pago…";
+  btn.disabled = true; btn.textContent = "Preparando el pago…";
   try {
     const r = await fetch("/.netlify/functions/bold-firma", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -552,7 +594,12 @@ window.enviarPedido = async e => {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || "No se pudo preparar el pago");
 
-    guardar("an-pedido", { texto: textoPedido(datos, `Pagado en línea con Bold · Orden ${d.orderId}`, true), orderId: d.orderId });
+    guardar("an-pedido", {
+      texto: textoPedido(datos, `Pagado en línea con Bold · Orden ${d.orderId}`, true),
+      orderId: d.orderId,
+      pedido: armarPedido(datos, d.orderId, "Bold", true),
+      registrado: false
+    });
 
     const zona = $("#bold-zona"); zona.innerHTML = "";
     const b = document.createElement("script");
@@ -568,10 +615,10 @@ window.enviarPedido = async e => {
     zona.appendChild(lib);
 
     btn.style.display = "none";
-    msg.innerHTML = `<div class="aviso">Toca el botón de <b>Bold</b> para pagar ${pesos(d.amount)} de forma segura. Al terminar volverás aquí para enviarnos tu pedido.</div>`;
+    msg.innerHTML = `<div class="aviso">Toca el botón de <b>Bold</b> para pagar ${pesos(d.amount)} de forma segura. Al terminar volverás aquí y tu pedido quedará registrado.</div>`;
   } catch(err){
     btn.disabled = false; btn.textContent = "Continuar";
-    msg.innerHTML = `<div class="aviso">El pago en línea no está disponible en este momento. Puedes elegir <b>“Pagar al recibir o por transferencia”</b> y te atendemos por WhatsApp.</div>`;
+    msg.innerHTML = `<div class="aviso">El pago en línea no está disponible en este momento. Puedes elegir <b>“Pagar al recibir o por transferencia”</b>.</div>`;
   }
 };
 
@@ -583,17 +630,32 @@ if (estado){
   history.replaceState(null, "", location.pathname);
   abrir("pedido");
   $("#form-pedido").querySelectorAll("label,.pago-op,#resumen-pedido,#btn-enviar").forEach(el => el.style.display = "none");
-  if (estado === "approved" && ped){
-    carrito = []; pintarCarrito();
-    $("#msg-pedido").innerHTML = `<div class="aviso ok" style="text-align:center"><img src="logo-flor.png" alt="" style="width:70px;margin:0 auto .6rem">
-      <b>¡Pago recibido!</b><br>Último paso: envíanos tu pedido por WhatsApp para agendar la entrega.</div>
-      <a class="btn btn-main btn-full" style="margin-top:.8rem" target="_blank" rel="noopener" href="${waLink(ped.texto)}">Enviar mi pedido por WhatsApp</a>`;
+  if ((estado === "approved" || estado === "pending") && ped){
+    const aprobado = estado === "approved";
+    (async () => {
+      let ok = ped.registrado;
+      if (!ok && ped.pedido){
+        ped.pedido.pago = aprobado ? "Pagado con Bold (aprobado)" : "Bold: pago en proceso";
+        ok = await registrarPedido(ped.pedido);
+        if (ok){ ped.registrado = true; guardar("an-pedido", ped); }
+      }
+      if (aprobado){ carrito = []; pintarCarrito(); }
+      if (ok){
+        pantallaExito(aprobado ? "¡Pago recibido! 💗" : "Tu pago está en proceso",
+          `Tu pedido <b>${esc(ped.orderId)}</b> quedó registrado.<br>Te escribiremos por WhatsApp para confirmar tu envío.`,
+          `¡Hola Adictiva Natural! 💗 Acabo de hacer el pedido ${ped.orderId}.`);
+      } else {
+        $("#msg-pedido").innerHTML = `<div class="aviso ok" style="text-align:center"><img src="logo-flor.png" alt="" style="width:70px;margin:0 auto .6rem">
+          <b>${aprobado ? "¡Pago recibido!" : "Tu pago está en proceso"}</b><br>Último paso: envíanos tu pedido por WhatsApp para agendar la entrega.</div>
+          <a class="btn btn-main btn-full" style="margin-top:.8rem" target="_blank" rel="noopener" href="${waLink(ped.texto)}">Enviar mi pedido por WhatsApp</a>`;
+      }
+    })();
   } else if (estado === "rejected"){
     $("#msg-pedido").innerHTML = `<div class="aviso">El pago no fue aprobado. Puedes intentarlo de nuevo o elegir pagar al recibir.</div>
       <button class="btn btn-main btn-full" style="margin-top:.8rem" onclick="location.reload()">Volver a intentar</button>`;
   } else {
-    $("#msg-pedido").innerHTML = `<div class="aviso">Tu pago está en proceso. Cuando se apruebe, envíanos tu pedido:</div>
-      ${ped ? `<a class="btn btn-main btn-full" style="margin-top:.8rem" target="_blank" rel="noopener" href="${waLink(ped.texto)}">Enviar mi pedido por WhatsApp</a>` : ""}`;
+    $("#msg-pedido").innerHTML = `<div class="aviso">No pudimos confirmar tu pago. Escríbenos y lo revisamos.</div>
+      <a class="btn btn-main btn-full" style="margin-top:.8rem" target="_blank" rel="noopener" href="${waLink("¡Hola Adictiva Natural! Tuve un problema con mi pago.")}">Escribirnos por WhatsApp</a>`;
   }
 }
 

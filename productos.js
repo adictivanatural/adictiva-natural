@@ -7,6 +7,9 @@ const TIENDA = {
   config: {
     whatsapp: "573132754365",      // tu número con 57 adelante, sin espacios ni +
     instagram: "https://instagram.com/adictivanatural",
+    // Enlace de tu Google Apps Script: registra cada pedido en tu Gmail, Calendar y Sheets.
+    // Si está vacío, los pedidos se envían por WhatsApp como antes.
+    pedidosUrl: "https://script.google.com/macros/s/AKfycbwy4n8J3ViK1RwpO8t4I37jzMonj3Xbh1ukqImqnL5QaL7udaaYyNCnBHlQ3X_Cn7B3jw/exec",
     envio: 0,                      // costo del domicilio en pesos (0 = se acuerda por WhatsApp)
     envioGratisDesde: 0,           // compras desde este valor no pagan envío (0 = no aplica)
     // Cargo por pago en línea (comisión de Bold). Solo se suma si la clienta elige pagar con Bold.
