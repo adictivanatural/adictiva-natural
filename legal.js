@@ -8,7 +8,7 @@ const LEGAL = {
     titulo: "Términos y condiciones",
     secciones: [
       ["Quiénes somos", [
-        "Adictiva Natural es una marca de Alejandra Díaz, identificada con C.C. 1.000.007.788, con domicilio en Bogotá D.C., Colombia.",
+        "Adictiva Natural es una marca de Alejandra Díaz, identificada con C.C. 1.000.007.788 y NIT 1.000.007.788-8, con domicilio en Bogotá D.C., Colombia.",
         "Contacto para pedidos, preguntas, garantías y reclamos: adictivanatural@gmail.com · WhatsApp 312 582 8630."
       ]],
       ["Precios y pagos", [
@@ -45,7 +45,7 @@ const LEGAL = {
     titulo: "Política de tratamiento de datos personales",
     secciones: [
       ["Responsable", [
-        "Alejandra Díaz (Adictiva Natural), C.C. 1.000.007.788, Bogotá D.C., Colombia. Correo: adictivanatural@gmail.com · WhatsApp 312 582 8630.",
+        "Alejandra Díaz (Adictiva Natural), NIT 1.000.007.788-8, Bogotá D.C., Colombia. Correo: adictivanatural@gmail.com · WhatsApp 312 582 8630.",
         "Esta política cumple con la Ley 1581 de 2012 y el Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015)."
       ]],
       ["Qué datos recolectamos", [
