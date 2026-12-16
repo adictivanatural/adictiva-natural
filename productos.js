@@ -93,9 +93,9 @@ const TIENDA = {
       specs:["Color: lila","Con botón para ajustarla"],
       uso:"Después del baño, pon la toalla sobre tu cabello, enróllala y ajústala con el botón." },
     { id:"cepillo-masajeador", nombre:"Cepillo Masajeador Capilar", categoria:"accesorios", precio:13000,
-      foto:"cepillo-masajeador.jpg",
-      desc:"Cepillo con puntas de silicona suaves para masajear el cuero cabelludo al lavar tu cabello o aplicar tu tónico.",
-      specs:["Color: verde agua","Puntas de silicona"],
+      foto:"cepillo-masajeador.jpg", opciones:["Verde agua","Rosado pastel"],
+      desc:"Cepillo con puntas de silicona suaves para masajear el cuero cabelludo al lavar tu cabello o aplicar tu tónico. Elige tu color.",
+      specs:["Colores: verde agua o rosado pastel","Puntas de silicona"],
       uso:"Úsalo con el shampoo o el tónico, haciendo movimientos circulares suaves sobre el cuero cabelludo." },
     { id:"gorro-satin", nombre:"Gorro de Satín", categoria:"accesorios", precio:15000,
       foto:"gorro-satin.jpg",
@@ -104,8 +104,8 @@ const TIENDA = {
       uso:"Póntelo antes de dormir, cubriendo todo el cabello." },
     { id:"caimanes-flor", nombre:"Caimán Flor", categoria:"accesorios", precio:5000,
       foto:"caimanes-flor.jpg",
-      desc:"Pinza para el cabello en forma de flor. Precio por unidad.",
-      specs:["Color: amarillo","Precio por unidad"] },
+      desc:"Pinza para el cabello en forma de flor. Colores surtidos: te enviamos el color al azar. La foto es de referencia. Precio por unidad.",
+      specs:["Colores surtidos (se envían al azar)","Foto de referencia","Precio por unidad"] },
   ],
 };
 
