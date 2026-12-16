@@ -69,13 +69,13 @@
   .ola{display:block;width:100%;height:60px;background:var(--crema);clip-path:ellipse(60% 100% at 50% 100%);margin-top:-1px}
 
   /* ===== Categorías ===== */
-  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem}
+  .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4rem}
   .cat{border-radius:var(--radio);padding:2.4rem 1.8rem;text-align:center;border:2px solid transparent;transition:transform .25s,border-color .25s}
   .cat:hover{transform:translateY(-6px);border-color:var(--verde)}
   .cat .ico{width:84px;height:84px;margin:0 auto 1.2rem;border-radius:50%;background:var(--crema);display:grid;place-items:center;font-size:2.4rem}
   .cat h3{font-family:'Dancing Script',cursive;font-size:2.1rem;margin-bottom:.4rem}
   .cat p{font-size:.98rem}
-  .c-capilar{background:var(--lavanda)} .c-facial{background:var(--durazno)} .c-corporal{background:var(--cielo)}
+  .c-capilar{background:var(--lavanda)} .c-facial{background:var(--durazno)} .c-corporal{background:var(--cielo)} .c-accesorios{background:var(--vainilla)}
 
   /* ===== Productos ===== */
   #productos{background:var(--rosa-claro)}
@@ -212,7 +212,10 @@
     .hero-text .btns{justify-content:center}
     .hero-img img{height:380px}
     .hero-img::before{width:260px;height:260px}
-    .cats{grid-template-columns:1fr}
+    .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+    .cat{padding:1.4rem .9rem}
+    .cat h3{font-size:1.7rem}
+    .cat p{font-size:.85rem}
     .about{grid-template-columns:1fr}
     .about h2{text-align:center}
     .about .marco img{height:340px}
@@ -280,6 +283,10 @@
         <div class="ico">🫧</div><h3>Corporal</h3>
         <p>Cuidado y aroma que te acompañan todo el día.</p>
       </a>
+      <a href="#productos" class="cat c-accesorios" onclick="filtrar('accesorios')">
+        <div class="ico">🎀</div><h3>Accesorios</h3>
+        <p>Toallas, gorros, cepillos y pinzas para completar tu rutina.</p>
+      </a>
     </div>
   </div>
 </section>
@@ -294,6 +301,7 @@
       <button data-f="capilar" onclick="filtrar('capilar')">Capilar</button>
       <button data-f="facial" onclick="filtrar('facial')">Facial</button>
       <button data-f="corporal" onclick="filtrar('corporal')">Corporal</button>
+      <button data-f="accesorios" onclick="filtrar('accesorios')">Accesorios</button>
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -398,7 +406,7 @@ const $ = q => document.querySelector(q);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pesos = n => "$ " + Number(n).toLocaleString("es-CO");
 const waLink = txt => `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(txt)}`;
-const fondos = { capilar:"var(--lavanda)", facial:"var(--durazno)", corporal:"var(--cielo)" };
+const fondos = { capilar:"var(--lavanda)", facial:"var(--durazno)", corporal:"var(--cielo)", accesorios:"var(--vainilla)" };
 const guardar = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 const leer = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } };
 

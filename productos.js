@@ -20,7 +20,7 @@ const TIENDA = {
 
   /* PRODUCTOS
      id: palabra única sin espacios (no la cambies después de publicar)
-     categoria: "capilar", "facial" o "corporal"
+     categoria: "capilar", "facial", "corporal" o "accesorios"
      precio: en pesos, sin puntos (ej. 35000). 0 = "Precio por confirmar"
      foto: ruta de la imagen dentro de la carpeta img, o "" si aún no la tienes
      opciones: (opcional) lista de colores o fragancias para que la clienta elija
@@ -87,6 +87,25 @@ const TIENDA = {
       desc:"15 ml. Hidrata, no se transfiere y dura 12 horas en los labios. Elige tu color.",
       specs:["Contenido: 15 ml", "Colores: café, rojo y uva", "Duración: hasta 12 horas", "Hidrata y no se transfiere"],
       uso:"Aplica sobre los labios limpios. Entre más capas apliques, más intensidad." },
+    { id:"toalla-microfibra", nombre:"Toalla de Microfibra para el Cabello", categoria:"accesorios", precio:15500,
+      foto:"toalla-microfibra.jpg",
+      desc:"Turbante de microfibra suave que absorbe el agua y te ayuda a secar el cabello sin frotarlo.",
+      specs:["Color: lila","Con botón para ajustarla"],
+      uso:"Después del baño, pon la toalla sobre tu cabello, enróllala y ajústala con el botón." },
+    { id:"cepillo-masajeador", nombre:"Cepillo Masajeador Capilar", categoria:"accesorios", precio:13000,
+      foto:"cepillo-masajeador.jpg",
+      desc:"Cepillo con puntas de silicona suaves para masajear el cuero cabelludo al lavar tu cabello o aplicar tu tónico.",
+      specs:["Color: verde agua","Puntas de silicona"],
+      uso:"Úsalo con el shampoo o el tónico, haciendo movimientos circulares suaves sobre el cuero cabelludo." },
+    { id:"gorro-satin", nombre:"Gorro de Satín", categoria:"accesorios", precio:15000,
+      foto:"gorro-satin.jpg",
+      desc:"Gorro de satín para proteger tu cabello mientras duermes y mantener tu peinado.",
+      specs:["Color: lila","Satín con borde elástico"],
+      uso:"Póntelo antes de dormir, cubriendo todo el cabello." },
+    { id:"caimanes-flor", nombre:"Caimán Flor", categoria:"accesorios", precio:3000,
+      foto:"caimanes-flor.jpg",
+      desc:"Pinza para el cabello en forma de flor. Precio por unidad.",
+      specs:["Color: amarillo","Precio por unidad"] },
   ],
 };
 
