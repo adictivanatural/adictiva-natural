@@ -188,6 +188,17 @@
   .ficha .cerrar{position:absolute;top:8px;right:8px;background:var(--crema);border-radius:50%;z-index:2}
   @media (max-width:700px){.ficha-caja{grid-template-columns:minmax(0,1fr)}.ficha-img{min-height:0;aspect-ratio:1/1}.ficha-txt{padding:1.3rem}}
 
+  /* ===== Textos legales ===== */
+  .legal-links{margin:.3rem 0 .5rem}
+  .legal-links button,.acepto button{background:none;border:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;padding:0}
+  .ficha-caja.legal{grid-template-columns:minmax(0,1fr);width:min(720px,100%)}
+  .ficha-caja.legal .ficha-txt h3{font-size:2rem}
+  .ficha-caja.legal .ficha-txt h5{font-size:1.02rem;margin-top:.8rem}
+  .ficha-caja.legal .ficha-txt p{font-size:.95rem}
+  .acepto{flex-direction:row!important;align-items:flex-start;gap:.6rem!important;font-weight:400!important;font-size:.88rem!important;line-height:1.4}
+  .acepto input{width:20px!important;height:20px;flex:none;margin-top:2px;accent-color:var(--bosque)}
+  .acepto button{color:var(--frambuesa);font-weight:600}
+
   /* ===== Celular ===== */
   @media (max-width:860px){
     .menu-btn{display:block}
@@ -320,12 +331,13 @@
 
 <footer>
   <span class="script">Adictiva Natural</span>
-  © <span id="anio"></span> Adictiva Natural · by Alejandra Díaz
+  <nav class="legal-links"><button onclick="verLegal('terminos')">Términos y condiciones</button> · <button onclick="verLegal('datos')">Política de tratamiento de datos</button></nav>
+  © <span id="anio"></span> Adictiva Natural · Alejandra Díaz · C.C. 1.000.007.788 · Bogotá, Colombia. Todos los derechos reservados.
 </footer>
 
 
 <!-- ============ FICHA DE PRODUCTO ============ -->
-<div class="ficha" id="ficha" onclick="if(event.target===this)cerrar()" role="dialog" aria-modal="true" aria-label="Detalle del producto">
+<div class="ficha" id="ficha" onclick="if(event.target===this){ document.getElementById('ficha-caja').classList.contains('legal') ? cerrarLegal() : cerrar() }" role="dialog" aria-modal="true" aria-label="Detalle del producto">
   <div class="ficha-caja" id="ficha-caja"></div>
 </div>
 
@@ -364,6 +376,7 @@
         <label><input type="radio" name="pago" value="bold" checked> <span>Pagar ahora en línea<small>Tarjeta, PSE, Nequi y más, con Bold.<br><b id="txt-recargo"></b></small></span></label>
         <label><input type="radio" name="pago" value="entrega"> <span>Pagar al recibir o por transferencia<small>Te escribimos por WhatsApp para confirmar tu envío</small></span></label>
       </div>
+      <label class="acepto"><input type="checkbox" name="acepto" required> <span>Acepto los <button type="button" onclick="verLegal('terminos')">Términos y condiciones</button> y autorizo el tratamiento de mis datos según la <button type="button" onclick="verLegal('datos')">Política de datos</button>.</span></label>
       <div id="resumen-pedido"></div>
       <button class="btn btn-main btn-full" id="btn-enviar">Continuar</button>
       <div id="bold-zona"></div>
@@ -377,6 +390,7 @@
 </a>
 
 <script src="productos.js"></script>
+<script src="legal.js"></script>
 <script>
 {
 const { config: CFG, productos: PRODUCTOS } = TIENDA;
@@ -489,6 +503,7 @@ window.cerrar = () => { document.querySelectorAll(".panel").forEach(p => p.class
 window.verProducto = id => {
   const p = prod(id); if (!p) return;
   const selCard = document.getElementById("op-" + id);
+  $("#ficha-caja").classList.remove("legal");
   $("#ficha-caja").innerHTML = `
     <button class="cerrar" onclick="cerrar()" aria-label="Cerrar">×</button>
     <div class="ficha-img" style="background:${fondos[p.categoria]}">
@@ -508,6 +523,20 @@ window.verProducto = id => {
     </div>`;
   $("#ficha").classList.add("on");
 };
+/* ---------- Textos legales ---------- */
+window.verLegal = cual => {
+  const doc = (typeof LEGAL !== "undefined") && LEGAL[cual]; if (!doc) return;
+  const caja = $("#ficha-caja");
+  caja.classList.add("legal");
+  caja.innerHTML = `<button class="cerrar" onclick="cerrarLegal()" aria-label="Cerrar">×</button>
+    <div class="ficha-txt"><h3>${esc(doc.titulo)}</h3>
+    ${doc.secciones.map(([t, ps]) => `<h5>${esc(t)}</h5>${ps.map(p => `<p>${esc(p)}</p>`).join("")}`).join("")}
+    <button class="btn btn-main btn-full" style="margin-top:1rem" onclick="cerrarLegal()">Cerrar</button></div>`;
+  caja.scrollTop = 0;
+  $("#ficha").classList.add("on");
+};
+/* Cierra solo el texto legal; si el formulario de pedido estaba abierto, sigue abierto */
+window.cerrarLegal = () => { $("#ficha").classList.remove("on"); $("#ficha-caja").classList.remove("legal"); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
 
 /* Fecha mínima: mañana (hora local) */
