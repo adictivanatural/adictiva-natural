@@ -102,7 +102,7 @@ const TIENDA = {
       desc:"Gorro de satín para proteger tu cabello mientras duermes y mantener tu peinado.",
       specs:["Color: lila","Satín con borde elástico"],
       uso:"Póntelo antes de dormir, cubriendo todo el cabello." },
-    { id:"caimanes-flor", nombre:"Caimán Flor", categoria:"accesorios", precio:3000,
+    { id:"caimanes-flor", nombre:"Caimán Flor", categoria:"accesorios", precio:5000,
       foto:"caimanes-flor.jpg",
       desc:"Pinza para el cabello en forma de flor. Precio por unidad.",
       specs:["Color: amarillo","Precio por unidad"] },
