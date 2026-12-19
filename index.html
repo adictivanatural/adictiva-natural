@@ -199,6 +199,11 @@
   .acepto input{width:20px!important;height:20px;flex:none;margin-top:2px;accent-color:var(--bosque)}
   .acepto button{color:var(--frambuesa);font-weight:600}
 
+  /* ===== Inventario ===== */
+  .card .tag.agot{left:auto;right:12px;background:var(--frambuesa);color:#fff}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--bosque);color:var(--crema);padding:.8rem 1.3rem;border-radius:999px;font-weight:600;z-index:120;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:90vw;text-align:center}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+
   /* ===== Celular ===== */
   @media (max-width:860px){
     .menu-btn{display:block}
@@ -411,6 +416,18 @@ const guardar = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } c
 const leer = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } };
 
 const prod = id => PRODUCTOS.find(p => p.id === id);
+/* ---------- Inventario (desde tu hoja de Google) ---------- */
+let STOCK = {};                                   // { "Nombre · Opción": unidades }
+const clave = (p, opcion) => p.nombre + (opcion ? ` · ${opcion}` : "");
+const stockDe = (p, opcion) => (clave(p, opcion) in STOCK) ? STOCK[clave(p, opcion)] : Infinity;
+const quedan = n => n === 1 ? "Solo queda 1 unidad de este producto" : `Solo quedan ${n} unidades de este producto`;
+const agotado = p => p.opciones ? p.opciones.every(o => stockDe(p, o) <= 0) : stockDe(p) <= 0;
+function avisoStock(texto){
+  let t = document.getElementById("toast");
+  if (!t){ t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+  t.textContent = texto; t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3200);
+}
 window.waLink = waLink;
 const nombreItem = it => prod(it.id).nombre + (it.opcion ? ` · ${it.opcion}` : "");
 window.opcionDe = id => { const s = document.getElementById("op-" + id); return s ? ` (${s.value})` : ""; };
@@ -426,14 +443,17 @@ function pintar(filtro){
           ${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">`
                    : `<div class="ph"><img src="logo-flor.png" alt="">Foto próximamente</div>`}
           <span class="tag">${esc(p.categoria)}</span>
+          ${agotado(p) ? `<span class="tag agot">Agotado</span>` : ""}
         </div>
         <div class="info">
           <h4 onclick="verProducto('${esc(p.id)}')">${esc(p.nombre)}</h4>
           <p class="desc">${esc(p.desc)}</p>
           <button class="ver" onclick="verProducto('${esc(p.id)}')">Ver detalles y modo de uso</button>
           <div class="precio">${p.precio ? pesos(p.precio) : "Precio por confirmar"}</div>
-          ${p.opciones ? `<select id="op-${esc(p.id)}" aria-label="Elige una opción">${p.opciones.map(o => `<option>${esc(o)}</option>`).join("")}</select>` : ""}
-          ${p.precio
+          ${p.opciones && !agotado(p) ? `<select id="op-${esc(p.id)}" aria-label="Elige una opción">${p.opciones.map(o => `<option value="${esc(o)}"${stockDe(p, o) <= 0 ? " disabled" : ""}>${esc(o)}${stockDe(p, o) <= 0 ? " (agotado)" : ""}</option>`).join("")}</select>` : ""}
+          ${agotado(p)
+            ? `<button class="btn btn-main" disabled>Agotado</button>`
+            : p.precio
             ? `<button class="btn btn-main" onclick="agregar('${esc(p.id)}')">Agregar al carrito</button>`
             : `<a class="btn btn-line" target="_blank" rel="noopener" onclick="this.href=waLink('¡Hola Adictiva Natural! 💗 Quiero saber el precio de: ${esc(p.nombre)}' + opcionDe('${esc(p.id)}'))" href="#">Consultar precio</a>`}
         </div>
@@ -486,11 +506,18 @@ window.agregar = (id, selId) => {
   const sel = document.getElementById(selId || ("op-" + id));
   const opcion = sel ? sel.value : undefined;
   const it = carrito.find(x => x.id === id && x.opcion === opcion);
+  const disp = stockDe(prod(id), opcion);
+  if ((it ? it.cantidad : 0) + 1 > disp){
+    avisoStock(disp <= 0 ? "Este producto está agotado 😔" : quedan(disp));
+    return;
+  }
   it ? it.cantidad++ : carrito.push(opcion ? { id, opcion, cantidad: 1 } : { id, cantidad: 1 });
   pintarCarrito(); abrir("carrito");
 };
 window.cambiar = (i, d) => {
   const it = carrito[i]; if (!it) return;
+  const disp = stockDe(prod(it.id), it.opcion);
+  if (d > 0 && it.cantidad + d > disp){ avisoStock(quedan(disp)); return; }
   it.cantidad += d;
   if (it.cantidad < 1) carrito.splice(i, 1);
   pintarCarrito();
@@ -524,8 +551,10 @@ window.verProducto = id => {
       <p>${esc(p.desc)}</p>
       ${p.specs && p.specs.length ? `<h5>Especificaciones</h5><ul>${p.specs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       ${p.uso ? `<h5>Modo de uso</h5><div class="uso">${esc(p.uso)}</div>` : ""}
-      ${p.opciones ? `<select id="op-ficha" aria-label="Elige una opción">${p.opciones.map(o => `<option${selCard && selCard.value === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>` : ""}
-      ${p.precio
+      ${p.opciones && !agotado(p) ? `<select id="op-ficha" aria-label="Elige una opción">${p.opciones.map(o => `<option value="${esc(o)}"${stockDe(p, o) <= 0 ? " disabled" : (selCard && selCard.value === o ? " selected" : "")}>${esc(o)}${stockDe(p, o) <= 0 ? " (agotado)" : ""}</option>`).join("")}</select>` : ""}
+      ${agotado(p)
+        ? `<button class="btn btn-main btn-full" disabled>Agotado</button>`
+        : p.precio
         ? `<button class="btn btn-main btn-full" onclick="cerrar();agregar('${esc(p.id)}','op-ficha')">Agregar al carrito</button>`
         : `<a class="btn btn-line btn-full" target="_blank" rel="noopener" href="${waLink(`¡Hola Adictiva Natural! 💗 Quiero saber el precio de: ${p.nombre}`)}">Consultar precio</a>`}
     </div>`;
@@ -711,6 +740,15 @@ $("#btn-wa").href = saludo; $("#wa-flotante").href = saludo;
 document.querySelector('a[href="https://instagram.com/"]').href = CFG.instagram;
 $("#anio").textContent = new Date().getFullYear();
 pintar("todos"); pintarCarrito();
+if (CFG.pedidosUrl){
+  fetch(CFG.pedidosUrl + "?inventario=1").then(r => r.json()).then(d => {
+    STOCK = (d && d.inventario) || {};
+    // Ajusta el carrito si algo se agotó o hay menos unidades
+    carrito = carrito.map(it => ({ ...it, cantidad: Math.min(it.cantidad, stockDe(prod(it.id), it.opcion)) })).filter(it => it.cantidad > 0);
+    const activo = document.querySelector(".filtros button.activo");
+    pintar(activo ? activo.dataset.f : "todos"); pintarCarrito();
+  }).catch(() => {});
+}
 }
 </script>
 </body>
